@@ -1,0 +1,181 @@
+---
+// 4 · In Action: the interactive product tour. Real screenshots; each note
+// has a spot on the screen, and the diver's flashlight turns toward it.
+import { Image } from "astro:assets";
+
+import { chapterAttrs } from "@/data/chapters";
+import { TOUR } from "@/data/tour";
+---
+
+<section class="chapter tour" {...chapterAttrs("tour")}>
+  <div class="chapter__intro">
+    <h2>In action</h2>
+    <p>Real screenshots of DBDelve. Pick a view, then a note, and the diver’s light finds it on the screen.</p>
+  </div>
+  <div class="tour__tabs" data-tabs>
+    <div role="tablist" aria-label="Product views">
+      <span class="tour__pill" data-pill aria-hidden="true"></span>
+      {
+        TOUR.map((v, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`t-${v.id}`}
+            aria-controls={`p-${v.id}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? undefined : -1}
+          >
+            {v.label}
+          </button>
+        ))
+      }
+    </div>
+    {
+      TOUR.map((v, i) => (
+        <div role="tabpanel" id={`p-${v.id}`} aria-labelledby={`t-${v.id}`} class="tour__panel" data-spots hidden={i !== 0}>
+          <figure class="tour__figure frame" data-lit>
+            <Image
+              src={v.shot}
+              widths={[640, 960, 1280, 1600]}
+              sizes="(min-width: 960px) 760px, calc(100vw - 2.5rem)"
+              loading="lazy"
+              decoding="async"
+              quality={82}
+              alt={v.alt}
+            />
+            {v.notes.map((n) => (
+              <span class="spot" style={`--x:${n.x}%;--y:${n.y}%`} data-spot={n.id} aria-hidden="true" />
+            ))}
+          </figure>
+          <ul class="notes">
+            {v.notes.map((n, k) => (
+              <li>
+                <button type="button" data-note={n.id} aria-pressed={k === 0 ? "true" : "false"}>
+                  <b>{n.title}</b> <Fragment set:html={n.body} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style is:global>
+  /* Every panel shares one cell, so the frame keeps the tallest view's size and
+     the page never shifts when the view changes (see initTourTabs). */
+  .tour__tabs {
+    display: grid;
+  }
+  .tour__tabs > [role="tablist"] {
+    position: relative;
+    grid-row: 1;
+  }
+  .tour__tabs [role="tab"] {
+    position: relative;
+    z-index: 1;
+    transition: color 0.3s var(--ease-out);
+  }
+  /* The pill slides under the selected tab once tour.ts has placed it; until
+     then (and without JS) the tab keeps its own background. */
+  .tour__pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 999px;
+    background: var(--color-text);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .tour__tabs[data-pill-ready] .tour__pill {
+    opacity: 1;
+  }
+  .tour__tabs[data-pill-ready] [role="tab"][aria-selected="true"] {
+    background: transparent;
+  }
+  .tour__panel {
+    grid-area: 2 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  /* Before tour.ts runs (or without JS) idle panels are [hidden]; after, they
+     stay laid out in the shared cell, invisible. */
+  .tour__panel[data-off] {
+    visibility: hidden;
+  }
+  .spot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 2px solid var(--color-mint);
+    background: rgb(95 224 208 / 0.18);
+    opacity: 0.45;
+    transition:
+      opacity 0.3s,
+      scale 0.3s var(--ease-out);
+  }
+  .spot.is-active {
+    opacity: 1;
+    scale: 1.25;
+    box-shadow: 0 0 0 6px rgb(95 224 208 / 0.18);
+  }
+  .notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .notes button {
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    color: var(--color-text-2);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
+    line-height: 1.5;
+  }
+  .notes button b {
+    display: block;
+    color: var(--color-text);
+    margin-bottom: 0.15rem;
+  }
+  .notes button:hover {
+    border-color: var(--color-line);
+  }
+  .notes button[aria-pressed="true"] {
+    background: var(--color-glass);
+    border-color: rgb(95 224 208 / 0.5);
+    color: var(--color-text);
+  }
+  @media (max-width: 959px) {
+    .tour__panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { mount } from "@/lib/lifecycle";
+  import { initTabs } from "@/lib/ui/tabs";
+  import { initTour, initTourTabs } from "@/lib/ui/tour";
+
+  mount((signal) => {
+    const tour = document.getElementById("tour");
+    const box = tour?.querySelector<HTMLElement>("[data-tabs]");
+    if (!tour || !box) return;
+    initTabs(tour, signal, initTourTabs(box, signal));
+    initTour(tour, signal);
+  });
+</script>
