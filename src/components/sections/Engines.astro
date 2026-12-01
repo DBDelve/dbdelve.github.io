@@ -158,7 +158,6 @@ const m = ODBC_ENGINES.length;
     mask-position: center;
     mask-size: contain;
   }
-  /* The name shows on hover and focus; the selected one is also read out below. */
   .sonar__name {
     position: absolute;
     top: calc(100% + 6px);
@@ -166,19 +165,18 @@ const m = ODBC_ENGINES.length;
     translate: -50% 0;
     font-size: 0.74rem;
     font-weight: 500;
-    color: var(--color-text);
+    color: var(--color-text-2);
     white-space: nowrap;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
     background: rgb(2 16 21 / 0.85);
-    opacity: 0;
-    transition: opacity 0.15s;
+    transition: color 0.15s;
     pointer-events: none;
   }
   .sonar__list--native button:hover .sonar__name,
   .sonar__list--native button:focus-visible .sonar__name,
   .sonar__list--native button[aria-pressed="true"] .sonar__name {
-    opacity: 1;
+    color: var(--color-text);
   }
   .sonar__list--native button:hover {
     color: var(--color-text);
