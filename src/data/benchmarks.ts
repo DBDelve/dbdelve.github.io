@@ -24,24 +24,3 @@ export const BENCH_ROWS: readonly BenchRow[] = [
     footnote: true,
   },
 ];
-
-export const BENCH_METHOD: readonly [string, string][] = [
-  ["Machine", "MacBook Pro, M1 Pro, 32 GB, macOS 26, on AC power"],
-  [
-    "Database",
-    "Postgres 15 from the repository’s <code>compose.yaml</code>, amd64 under emulation",
-  ],
-  ["Table", "<code>events</code>: 1,000,000 rows × 107 columns, 3 GB on disk"],
-  [
-    "Runs",
-    "Median of 5 per app per size, apps taking turns; launch is the median of 20 cold launches",
-  ],
-  ["Settings", "Row limit off in both apps; DBeaver’s heap raised to 16 GB"],
-];
-
-export const BENCH_CAVEATS: readonly string[] = [
-  "One machine, one database, one table. Wider or narrower tables will move the numbers.",
-  "The two apps keep their own default layouts, so their result panes are not the same size.",
-  "DBeaver’s launch CPU includes JIT warm-up.",
-  "The harness is not part of the repository.",
-];

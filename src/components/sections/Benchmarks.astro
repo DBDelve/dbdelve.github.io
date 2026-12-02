@@ -1,7 +1,7 @@
 ---
-// 5 · Under Pressure: the project's published benchmarks, with methodology
-// and caveats, and the two README screen recordings.
-import { BENCH_CAVEATS, BENCH_METHOD, BENCH_ROWS } from "@/data/benchmarks";
+// 5 · Under Pressure: the project's published benchmarks, linked to
+// BENCHMARKS.md for the method, and the two README screen recordings.
+import { BENCH_ROWS } from "@/data/benchmarks";
 import { chapterAttrs } from "@/data/chapters";
 import { LINKS } from "@/data/site";
 
@@ -43,32 +43,10 @@ const lazyMedia = { loading: "lazy" } as Record<string, string>;
         }
       </tbody>
     </table>
-
-    <div class="bench__provenance">
-      <h3>Where these numbers come from</h3>
-      <p>
-        <strong>Published by the DBDelve project</strong> in <a href={LINKS.benchmarks}>BENCHMARKS.md</a>, measured
-        2026-10-11. Not re-measured for this site, and not independently verified.
-      </p>
-      <dl>
-        {
-          BENCH_METHOD.map(([k, v]) => (
-            <>
-              <dt>{k}</dt>
-              <dd set:html={v} />
-            </>
-          ))
-        }
-      </dl>
-      <p id="fn-1m" class="fine">
-        * Not a normal use case: the whole table is pulled into memory on purpose, and the result alone is 4 GB of data.
-        Both apps show their first rows about 0.1 s after the keypress at every size.
-      </p>
-      <details>
-        <summary>Caveats</summary>
-        <ul>{BENCH_CAVEATS.map((c) => <li>{c}</li>)}</ul>
-      </details>
-    </div>
+    <p id="fn-1m" class="fine">
+      * Not a normal use case: the whole table is pulled into memory on purpose, and the result alone is 4 GB of data.
+    </p>
+    <p class="fine"><a href={LINKS.benchmarks}>How these were measured: BENCHMARKS.md</a></p>
   </div>
 
   <div class="clips">
@@ -131,10 +109,7 @@ const lazyMedia = { loading: "lazy" } as Record<string, string>;
     display: none;
   }
   .bench__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: start;
+    max-width: 52rem;
   }
   .bench__table {
     width: 100%;
@@ -195,39 +170,6 @@ const lazyMedia = { loading: "lazy" } as Record<string, string>;
     text-decoration: none;
     padding: 0 0.2em;
   }
-  .bench__provenance {
-    background: var(--color-glass);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    padding: 1.75rem;
-    font-size: 0.95rem;
-  }
-  .bench__provenance h3 {
-    font-size: var(--step-0);
-    font-weight: 600;
-  }
-  .bench__provenance dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.4rem 1rem;
-    margin: 1.25rem 0;
-  }
-  .bench__provenance dt {
-    color: var(--color-text-2);
-  }
-  .bench__provenance dd {
-    margin: 0;
-  }
-  .bench details summary {
-    cursor: pointer;
-    font-weight: 500;
-    min-height: 32px;
-  }
-  .bench details ul {
-    list-style: disc;
-    padding-left: 1.2em;
-    color: var(--color-text-2);
-  }
   .clips {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -248,7 +190,6 @@ const lazyMedia = { loading: "lazy" } as Record<string, string>;
     color: var(--color-text);
   }
   @media (max-width: 959px) {
-    .bench__grid,
     .clips {
       grid-template-columns: minmax(0, 1fr);
     }
