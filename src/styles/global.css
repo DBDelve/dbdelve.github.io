@@ -167,7 +167,7 @@
     margin-top: 0.75rem;
   }
 
-  /* Flashlight response. lit.ts sets --lit (0..1); --murk rises with depth.
+  /* Flashlight response. lit.ts sets --lit (0..1) and --murk, which rises with depth.
      Only opacity changes per frame, so the screenshots never repaint. */
   [data-lit] {
     --lit: 0;

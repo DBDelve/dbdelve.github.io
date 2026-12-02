@@ -54,10 +54,8 @@ function need<T extends Element>(sel: string): T {
 export function initExpedition(signal: AbortSignal): () => void {
   const root = document.documentElement;
   const ocean = createOcean(need<HTMLCanvasElement>("[data-ocean]"));
-  const diver = createDiver(
-    need<SVGSVGElement>("[data-diver]"),
-    need<HTMLCanvasElement>("[data-fx]")
-  );
+  const diverEl = need<SVGSVGElement>("[data-diver]");
+  const diver = createDiver(diverEl, need<HTMLCanvasElement>("[data-fx]"));
   const computer = createDiveComputer(need("[data-dive-computer]"), need("#expedition"), signal);
   const lit = createLit();
   const smooth = createSmooth(signal);
@@ -178,23 +176,28 @@ export function initExpedition(signal: AbortSignal): () => void {
     s.velocity = s.dt > 0 ? (s.cam - prev) / s.dt : 0;
     Object.assign(s, readDepth(s.chapters, s.cam, s.maxScroll));
     s.murk = Math.min(1, Math.pow(s.depthM / 1600, 0.8));
-    if (Math.abs(s.murk - lastMurk) > 0.01) {
-      lastMurk = s.murk;
-      root.style.setProperty("--murk", s.murk.toFixed(2));
-    }
     const pose = route(s.cam);
     // The scene is drawn from the camera, not the scrollbar: during the brief
     // lag the diver and the water move together.
     s.camX = (pose.x - 0.5) * s.vw;
     const target = finale();
+    // Every layout read comes before the frame's first write; a read after a
+    // write makes the browser restyle and lay out again on the spot.
+    const aim = aimTarget(s.chapters[s.index]?.aim ?? null);
+    lit.measure();
+    // Custom properties go on the elements that use them: a change on :root restyles the whole page.
+    if (Math.abs(s.murk - lastMurk) > 0.01) {
+      lastMurk = s.murk;
+      lit.murk(s.murk.toFixed(2));
+    }
     const f = Math.round(s.finale * 100) / 100;
     if (f !== lastFinale) {
       lastFinale = f;
-      root.style.setProperty("--finale", String(f));
+      diverEl.style.setProperty("--finale", String(f));
       reveal?.style.setProperty("--logo", String(f));
     }
     ocean.render(s, diver.position());
-    s.beam = diver.update(s, pose, aimTarget(s.chapters[s.index]?.aim ?? null), target);
+    s.beam = diver.update(s, pose, aim, target);
     lit.update(s.beam);
     computer.update(s);
     sonar?.update(s.t, s.reduced);

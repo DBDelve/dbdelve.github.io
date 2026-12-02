@@ -1,8 +1,10 @@
 // Which elements the flashlight is touching. Writes --lit (0..1) on each
-// visible [data-lit] element; CSS turns that into opacity changes only.
+// visible [data-lit] element, and the depth's --murk on all of them; CSS turns
+// those into opacity changes only.
 import type { Beam } from "./state";
 
 export function createLit(root: ParentNode = document) {
+  const all = [...root.querySelectorAll<HTMLElement>("[data-lit]")];
   const visible = new Set<HTMLElement>();
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -15,17 +17,23 @@ export function createLit(root: ParentNode = document) {
       }
     }
   });
-  root.querySelectorAll<HTMLElement>("[data-lit]").forEach((el) => io.observe(el));
+  all.forEach((el) => io.observe(el));
   const last = new WeakMap<HTMLElement, number>();
+  const rects = new Map<HTMLElement, DOMRect>();
+
+  /** Reads the visible elements' boxes. Call it before the frame writes anything. */
+  function measure() {
+    rects.clear();
+    for (const el of visible) rects.set(el, el.getBoundingClientRect());
+  }
 
   function update(beam: Beam | null) {
     if (!beam) return;
     const ux = Math.cos(beam.angle);
     const uy = Math.sin(beam.angle);
-    for (const el of visible) {
+    for (const [el, r] of rects) {
       let v = 0;
       if (beam.intensity > 0) {
-        const r = el.getBoundingClientRect();
         // Closest point of the beam's axis to the element's centre…
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
@@ -49,5 +57,9 @@ export function createLit(root: ParentNode = document) {
     }
   }
 
-  return { update, destroy: () => io.disconnect() };
+  function murk(value: string) {
+    for (const el of all) el.style.setProperty("--murk", value);
+  }
+
+  return { measure, update, murk, destroy: () => io.disconnect() };
 }

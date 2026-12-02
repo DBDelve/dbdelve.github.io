@@ -18,6 +18,30 @@ export interface Smooth {
   start(): () => void;
 }
 
+// GSAP's ticker times each frame with Date.now() when its callback runs: whole
+// milliseconds, late by whatever else ran first in that frame. The smoother's
+// ease then advances by an uneven step on every evenly spaced frame, and the
+// page shivers. Advance the root timeline by the frames' own timestamps instead.
+function startFrameClock(): () => void {
+  let time = gsap.ticker.time;
+  let prev: number | null = null;
+  const update = (_time: number, deltaMs: number) => {
+    const now = document.timeline.currentTime;
+    const frame = typeof now === "number" ? now / 1000 : null;
+    const step = frame !== null && prev !== null ? frame - prev : deltaMs / 1000;
+    prev = frame;
+    // After a stall or a hidden tab, carry on as if one frame passed, as the ticker's lag smoothing does.
+    time += step > 0.5 ? 0.033 : Math.max(0, step);
+    gsap.updateRoot(time);
+  };
+  gsap.ticker.remove(gsap.updateRoot);
+  gsap.ticker.add(update, false, true);
+  return () => {
+    gsap.ticker.remove(update);
+    gsap.ticker.add(gsap.updateRoot, false, true);
+  };
+}
+
 export function createSmooth(signal: AbortSignal): Smooth {
   const wrapper = document.querySelector<HTMLElement>("[data-smooth-wrapper]");
   const content = document.querySelector<HTMLElement>("[data-smooth-content]");
@@ -72,6 +96,7 @@ export function createSmooth(signal: AbortSignal): Smooth {
       if (!wrapper || !content) return () => {};
       // The smoother drives the native scroll itself; CSS smoothing would ease it twice.
       document.documentElement.style.scrollBehavior = "auto";
+      const stopFrameClock = startFrameClock();
       smoother = ScrollSmoother.create({
         wrapper,
         content,
@@ -110,6 +135,7 @@ export function createSmooth(signal: AbortSignal): Smooth {
         pins.forEach((p) => p.kill());
         smoother?.kill();
         smoother = null;
+        stopFrameClock();
         document.documentElement.style.removeProperty("scroll-behavior");
       };
     },
